@@ -1,3 +1,4 @@
+
 {
   "manifest_version": 3,
   "name": "Clickbait & Sponsor Skipper",
@@ -5,10 +6,16 @@
   "description": "Shows clickbait scores on thumbnails and skips sponsored segments.",
   "permissions": ["storage"],
   "host_permissions": ["*://sponsor.ajay.app/*"],
+  "web_accessible_resources": [
+    {
+      "resources": ["clickskip_model.json"],
+      "matches": ["https://www.youtube.com/*"]
+    }
+  ],
   "content_scripts": [
     {
       "matches": ["*://*.youtube.com/*"],
-      "js": ["sponserskip.js","clickbait.js"],
+      "js": ["sponserskip.js", "clickbait.js"],
       "css": ["styles.css"]
     }
   ],
