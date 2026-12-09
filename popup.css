@@ -1,0 +1,134 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    width: 340px;
+    background-color: #111318;
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    padding: 20px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+}
+
+.brand h1 {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.brand p {
+    color: #929AA5;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+.status {
+    background-color: #173B2B;
+    color: #65D99A;
+    font-size: 10px;
+    font-weight: bold;
+    padding: 6px 10px;
+    border-radius: 20px;
+}
+
+main h2 {
+    font-size: 13px;
+    color: #929AA5;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.feature {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid #292D35;
+}
+
+.feature-info h3 {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.feature-info p {
+    font-size: 11px;
+    color: #929AA5;
+    margin-top: 5px;
+}
+
+/* Toggle switch */
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 38px;
+    height: 21px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background-color: #454B55;
+    border-radius: 20px;
+    transition: 0.3s;
+}
+
+.slider::before {
+    content: "";
+    position: absolute;
+    height: 15px;
+    width: 15px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    border-radius: 50%;
+    transition: 0.3s;
+}
+
+.switch input:checked + .slider {
+    background-color: #38B879;
+}
+
+.switch input:checked + .slider::before {
+    transform: translateX(17px);
+}
+
+footer {
+    margin-top: 24px;
+    padding-top: 14px;
+    border-top: 1px solid #292D35;
+    text-align: center;
+}
+
+footer p {
+    font-size: 10px;
+    color: #929AA5;
+}
+
+footer span {
+    display: block;
+    margin-top: 8px;
+    font-size: 10px;
+    color: #626B78;
+}

@@ -4,6 +4,10 @@
   "name": "Clickbait & Sponsor Skipper",
   "version": "0.1",
   "description": "Shows clickbait scores on thumbnails and skips sponsored segments.",
+  "action": {
+  "default_popup": "popup.html",
+  "default_title": "ClickSkip"
+},
   "permissions": ["storage"],
   "host_permissions": ["*://sponsor.ajay.app/*"],
   "web_accessible_resources": [

@@ -1,5 +1,17 @@
-let modelPromise = loadModel();
 
+let clickbaitEnabled = true;
+let preferenceLoaded = false;
+
+const modelPromise = loadModel();
+
+const SCORE_COLORS = {
+    "dark red": "#8B0000",
+    orange: "#FF8C00",
+    "light green": "#90EE90",
+    green: "#008000"
+};
+
+// Load the trained ML model
 async function loadModel() {
     const response = await fetch(
         chrome.runtime.getURL("clickskip_model.json")
@@ -9,13 +21,15 @@ async function loadModel() {
         throw new Error("Could not load clickskip_model.json");
     }
 
-    return await response.json();
+    return response.json();
 }
 
+// Convert title into tokens
 function tokenizeTitle(title) {
     return title.toLowerCase().match(/[\p{L}\p{N}_]{2,}/gu) || [];
 }
 
+// Calculate TF-IDF values
 function calculateTFIDF(title, model) {
     const tokens = tokenizeTitle(title);
     const counts = {};
@@ -38,6 +52,7 @@ function calculateTFIDF(title, model) {
         squaredSum += weight * weight;
     }
 
+    // L2 normalization
     const norm = Math.sqrt(squaredSum);
 
     if (norm > 0) {
@@ -49,6 +64,7 @@ function calculateTFIDF(title, model) {
     return vector;
 }
 
+// Predict clickbait probability using Logistic Regression
 function predictClickbait(title, model) {
     if (!title || !title.trim()) {
         return null;
@@ -61,6 +77,7 @@ function predictClickbait(title, model) {
         z += value * model.coefficients[Number(index)];
     }
 
+    // Numerically stable sigmoid
     const probability = z >= 0
         ? 1 / (1 + Math.exp(-z))
         : Math.exp(z) / (1 + Math.exp(z));
@@ -68,6 +85,24 @@ function predictClickbait(title, model) {
     return probability * 100;
 }
 
+// Classify probability into a colour category
+function classifyScores(score) {
+    if (score >= 75) return "dark red";
+    if (score >= 50) return "orange";
+    if (score >= 25) return "light green";
+    return "green";
+}
+
+// Get the current YouTube video title
+function getTitle() {
+    const element = document.querySelector(
+        "ytd-watch-metadata h1 yt-formatted-string"
+    );
+
+    return element ? element.textContent.trim() : null;
+}
+
+// Display the predicted probability below the video title
 function displayScore(score) {
     const titleElement = document.querySelector(
         "ytd-watch-metadata h1"
@@ -86,7 +121,10 @@ function displayScore(score) {
             font-weight: bold;
             margin-top: 8px;
         `;
+    }
 
+    // Keep the score below the current title
+    if (scoreElement.previousElementSibling !== titleElement) {
         titleElement.insertAdjacentElement("afterend", scoreElement);
     }
 
@@ -98,63 +136,89 @@ function displayScore(score) {
 
     const colour = classifyScores(score);
 
-    const colors = {
-        "dark red": "#8B0000",
-        "orange": "#FF8C00",
-        "light green": "#90EE90",
-        "green": "#008000"
-    };
-
-    scoreElement.textContent = `Clickbait Probability: ${score.toFixed(1)}%`;
+    scoreElement.textContent =
+        `Clickbait Probability: ${score.toFixed(1)}%`;
 
     scoreElement.style.setProperty(
         "color",
-        colors[colour],
+        SCORE_COLORS[colour],
         "important"
     );
 }
 
-function classifyScores(score) {
-    if (score >= 75) return "dark red";
-    if (score >= 50) return "orange";
-    if (score >= 25) return "light green";
-    return "green";
-}
-
-function getTitle() {
-    const element = document.querySelector(
-        "ytd-watch-metadata h1 yt-formatted-string"
-    );
-
-    return element ? element.textContent.trim() : null;
-}
-
+// Analyse the current video title
 async function analyseTitle() {
+    if (!preferenceLoaded || !clickbaitEnabled) return;
+
     const title = getTitle();
 
     if (!title) return;
 
     try {
         const model = await modelPromise;
+
+        // Prevent outdated or disabled analyses from displaying
+        if (!clickbaitEnabled || title !== getTitle()) return;
+
         const score = predictClickbait(title, model);
 
         console.log("Title:", title);
         console.log("Clickbait probability:", score);
 
         displayScore(score);
+
     } catch (error) {
         console.error("ClickSkip ML error:", error);
-        displayScore(null);
+
+        if (clickbaitEnabled && title === getTitle()) {
+            displayScore(null);
+        }
     }
 }
 
+// Load the saved popup preference
+function checkClickbaitPreference() {
+    chrome.storage.local.get(
+        { clickbaitEnabled: true },
+        (settings) => {
+            clickbaitEnabled = settings.clickbaitEnabled;
+            preferenceLoaded = true;
+
+            if (!clickbaitEnabled) {
+                document.getElementById("clickbait-score")?.remove();
+            } else {
+                analyseTitle();
+            }
+        }
+    );
+}
+
+// Listen for popup toggle changes
+chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== "local" || !changes.clickbaitEnabled) return;
+
+    clickbaitEnabled = changes.clickbaitEnabled.newValue;
+    preferenceLoaded = true;
+
+    if (!clickbaitEnabled) {
+        document.getElementById("clickbait-score")?.remove();
+    } else {
+        analyseTitle();
+    }
+});
+
+// Initialize the extension
 function main() {
     let timerID = null;
 
+    checkClickbaitPreference();
+
+    // Handle YouTube SPA navigation
     document.addEventListener("yt-navigate-finish", () => {
         analyseTitle();
     });
 
+    // Detect changes to the video title
     const observer = new MutationObserver((mutations) => {
         const titleElement = document.querySelector(
             "ytd-watch-metadata h1 yt-formatted-string"
@@ -180,8 +244,6 @@ function main() {
         subtree: true,
         characterData: true
     });
-
-    analyseTitle();
 }
 
 main();

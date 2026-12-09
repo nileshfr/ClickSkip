@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClickSkip</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+
+    <div class="container">
+
+        <header class="header">
+            <div class="brand">
+                <h1>ClickSkip</h1>
+                <p>Browse smarter.</p>
+            </div>
+            <span class="status">ACTIVE</span>
+        </header>
+
+        <main>
+            <h2>Features</h2>
+
+            <div class="feature">
+                <div class="feature-info">
+                    <h3>Clickbait Detection</h3>
+                    <p>Analyze YouTube video titles</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="clickbaitToggle" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="feature">
+                <div class="feature-info">
+                    <h3>Sponsor Skipping</h3>
+                    <p>Automatically skip sponsors</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="sponsorToggle" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </main>
+
+        <footer>
+            <p>Powered by TF-IDF + Logistic Regression</p>
+            <span>Version 0.1</span>
+        </footer>
+
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>
